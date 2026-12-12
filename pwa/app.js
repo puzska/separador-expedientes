@@ -196,7 +196,7 @@ function updateSummary() {
   els.kpiPaginas.textContent = String(state.totalPaginas || "—");
   els.kpiTramites.textContent = String(count);
   els.kpiBookmarks.textContent = String(state.marcadoresCount);
-  els.kpiCobertura.textContent = `${pct}%`;
+  els.kpiCobertura.textContent = String(pct);
 
   els.tramitesSummary.textContent = `${count} trámite${count === 1 ? "" : "s"} · ${covered}/${state.totalPaginas} págs.`;
   els.btnSplitZip.disabled = state.busy || count === 0 || invalid;

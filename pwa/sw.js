@@ -1,4 +1,4 @@
-const APP_CACHE = "separador-app-v11";
+const APP_CACHE = "separador-app-v12";
 const RUNTIME_CACHE = "separador-pyodide-v1";
 
 const APP_ASSETS = [
