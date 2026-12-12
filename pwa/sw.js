@@ -1,4 +1,4 @@
-const APP_CACHE = "separador-app-v13";
+const APP_CACHE = "separador-app-v14";
 const RUNTIME_CACHE = "separador-pyodide-v1";
 
 const APP_ASSETS = [
@@ -13,6 +13,7 @@ const APP_ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",
+  "./icons/og-icon-192.png",
   "./vendor/separador_expediente.py",
 ];
 
