@@ -1,4 +1,4 @@
-const APP_CACHE = "separador-app-v15";
+const APP_CACHE = "separador-app-v16";
 const RUNTIME_CACHE = "separador-pyodide-v1";
 
 const APP_ASSETS = [
@@ -7,14 +7,14 @@ const APP_ASSETS = [
   "./styles.css?v=15",
   "./app.js?v=15",
   "./worker.js",
-  "./manifest.webmanifest",
+  "./manifest.webmanifest?v=16",
   "./fonts/newsreader-latin.woff2",
   "./fonts/plus-jakarta-sans-latin.woff2",
   "./fonts/jetbrains-mono-latin.woff2",
-  "./icons/icon.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/maskable-512.png",
+  "./icons/icon.svg?v=16",
+  "./icons/icon-192.png?v=16",
+  "./icons/icon-512.png?v=16",
+  "./icons/maskable-512.png?v=16",
   "./icons/og-icon-192.png",
   "./vendor/separador_expediente.py",
 ];
