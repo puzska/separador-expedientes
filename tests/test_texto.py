@@ -137,3 +137,35 @@ def test_tramite_deriva_nombre_y_sanea_archivo():
     tramite = sep.Tramite("", 1, 1, archivo="../01_Demanda.pdf")
     assert tramite.nombre == "Demanda"
     assert tramite.archivo == "01_Demanda.pdf"
+
+
+def test_heuristica_iure_y_providencias_chaco():
+    lineas_escrito = [
+        "1",
+        "|",
+        "CHACO - Charata",
+        "JUZGADO DE 1° INSTANCIA CIVIL COMERCIAL Y LABORAL",
+        "J.2 S.CIVIL",
+        "466/23 Juz 2 Sec CIVIL -- PIDE APERTURA DE CUENTA BANCARIA",
+        "Señor Juez:",
+    ]
+    assert sep._pagina_inicia_tramite(lineas_escrito, sep.Counter(), 5) is True
+    assert (
+        sep._titulo_desde_lineas(lineas_escrito, sep.Counter(), 5)
+        == "PIDE APERTURA DE CUENTA BANCARIA"
+    )
+
+    lineas_providencia = [
+        '"2023 - Año del 40º Aniversario"',
+        "Charata, 29 de junio de 2023.- SS.- 466/2023.- Téngase al recurrente por presentado.",
+    ]
+    assert sep._pagina_inicia_tramite(lineas_providencia, sep.Counter(), 5) is True
+    assert (
+        sep._titulo_desde_lineas(lineas_providencia, sep.Counter(), 5)
+        == "Téngase al recurrente por presentado."
+    )
+
+    assert sep.categorizar("INTERLOCUTORIO") == "Actuaciones Procesales - Resolucion judicial"
+    assert sep.categorizar("DESPACHO MONITORIO") == "Actuaciones Procesales - Resolucion judicial"
+    assert sep.categorizar("EDICTO") == "Actuaciones Procesales - Notificacion"
+    assert sep.categorizar("PIDE APERTURA DE CUENTA BANCARIA") == "Actuaciones Procesales - Escrito de parte"

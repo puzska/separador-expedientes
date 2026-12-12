@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#365343" />
+    <meta
+      name="description"
+      content="Separador de Expedientes · Módulo CITARA. Divide un PDF en un archivo por trámite con índice CSV y JSON."
+    />
+    <title>Separador de Expedientes · Módulo CITARA</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-inverted.svg" type="image/svg+xml" />
+    <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="workbench">
+      <!-- Sidebar estructural Boreal (#365343) -->
+      <aside class="sidebar" aria-label="Panel lateral">
+        <div class="sidebar-top">
+          <div class="brand-lockup">
+            <img
+              src="./icons/icon-inverted.svg"
+              alt=""
+              width="42"
+              height="42"
+              class="brand-symbol"
+            />
+            <div class="brand-text">
+              <h1 class="wordmark">Separador de Expedientes</h1>
+              <div class="bicolor-rule" aria-hidden="true">
+                <span class="rule-accent"></span>
+                <span class="rule-line"></span>
+              </div>
+              <p class="module-tag">Módulo <strong>CITARA</strong></p>
+            </div>
+          </div>
+
+          <button
+            id="btn-install"
+            type="button"
+            class="btn-sidebar-accent"
+            hidden
+          >
+            Instalar aplicación
+          </button>
+        </div>
+
+        <!-- Tarjetas Forenses / KPI (ADR 0001) -->
+        <section id="kpi-grid" class="kpi-grid is-ghost" aria-label="Resumen del expediente">
+          <div class="kpi-card">
+            <span class="kpi-label">Págs.</span>
+            <strong id="kpi-paginas" class="kpi-value">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Trámites</span>
+            <strong id="kpi-tramites" class="kpi-value">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Bookmarks</span>
+            <strong id="kpi-bookmarks" class="kpi-value">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Cobertura</span>
+            <strong id="kpi-cobertura" class="kpi-value">—</strong>
+          </div>
+        </section>
+
+        <!-- Parámetros de detección y salida -->
+        <section id="section-options" class="sidebar-options is-ghost" aria-labelledby="options-heading">
+          <div class="sidebar-section-header">
+            <h2 id="options-heading">Parámetros</h2>
+            <button id="btn-redetect" type="button" class="btn-sidebar-ghost btn-xs" disabled>
+              Re-detectar
+            </button>
+          </div>
+
+          <form id="options-form" class="options-stack">
+            <div class="field-dark">
+              <label for="opt-modo">Detección</label>
+              <select id="opt-modo" name="modo" class="boreal-select">
+                <button>
+                  <selectedcontent></selectedcontent>
+                </button>
+                <option value="auto" selected>Automática</option>
+                <option value="bookmarks">Solo bookmarks</option>
+                <option value="texto">Solo texto</option>
+              </select>
+            </div>
+
+            <div class="field-dark">
+              <label for="opt-agrupar">Agrupación</label>
+              <select id="opt-agrupar" name="agrupar" class="boreal-select">
+                <button>
+                  <selectedcontent></selectedcontent>
+                </button>
+                <option value="fecha" selected>Por fecha y hora</option>
+                <option value="dia">Por día</option>
+                <option value="marcador">Por bookmark</option>
+              </select>
+            </div>
+
+            <div class="field-dark">
+              <label for="opt-prefijo">Prefijo de archivo</label>
+              <input
+                id="opt-prefijo"
+                name="prefijo"
+                type="text"
+                placeholder="Ej: 0000123_"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="checkbox-stack">
+              <label class="checkbox-label" for="opt-iniciales">
+                <input id="opt-iniciales" type="checkbox" class="branded-checkbox" checked />
+                <span>Incluir hojas iniciales</span>
+              </label>
+              <label class="checkbox-label" for="opt-sin-fecha">
+                <input id="opt-sin-fecha" type="checkbox" class="branded-checkbox" checked />
+                <span>Incluir bookmarks sin fecha</span>
+              </label>
+              <label class="checkbox-label" for="opt-huecos">
+                <input id="opt-huecos" type="checkbox" class="branded-checkbox" checked />
+                <span>Permitir páginas sin asignar</span>
+              </label>
+              <label class="checkbox-label" for="opt-indice">
+                <input id="opt-indice" type="checkbox" class="branded-checkbox" checked />
+                <span>Generar índice CSV y JSON</span>
+              </label>
+              <label class="checkbox-label" for="opt-verificar">
+                <input id="opt-verificar" type="checkbox" class="branded-checkbox" checked />
+                <span>Verificar PDFs generados</span>
+              </label>
+            </div>
+          </form>
+        </section>
+
+        <footer class="sidebar-footer">
+          <a
+            class="citara-lead"
+            href="https://citara.com.ar"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="citara-lead-head">
+              <span class="citara-lead-badge">CITARA</span>
+              <span class="citara-lead-arrow" aria-hidden="true">→</span>
+            </div>
+            <p class="citara-lead-copy">
+              ¿Necesitás resumir, buscar plazos y analizar el expediente completo?
+            </p>
+          </a>
+          <span class="privacy-note">Procesamiento local</span>
+        </footer>
+      </aside>
+
+      <!-- Mesa editorial de trabajo (Papel Boreal) -->
+      <main class="workspace">
+        <div id="global-alert" class="alert" role="alert" hidden></div>
+
+        <!-- Estado inicial con Ghost UI -->
+        <section id="stage-empty" class="empty-stage" aria-labelledby="empty-title">
+          <div
+            id="dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Arrastrá un archivo PDF o hacé clic para seleccionarlo"
+          >
+            <input
+              id="pdf-input"
+              type="file"
+              accept="application/pdf,.pdf"
+              class="visually-hidden"
+            />
+            <img src="./icons/icon-inverted.svg" alt="" width="40" height="40" class="dropzone-icon" />
+            <div>
+              <h2 id="empty-title" class="dropzone-heading">Cargar expediente</h2>
+              <p class="dropzone-title">
+                Arrastrá un PDF aquí o <strong>elegí un archivo</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="ghost-workbench" aria-hidden="true">
+            <div class="ghost-table-card">
+              <div class="ghost-thead">
+                <span>#</span>
+                <span>Trámite</span>
+                <span>Categoría</span>
+                <span>Desde</span>
+                <span>Hasta</span>
+                <span>Págs.</span>
+                <span>Acciones</span>
+              </div>
+              <div class="ghost-row">
+                <span class="ghost-num">01</span>
+                <span class="ghost-bar w-65"></span>
+                <span class="ghost-bar w-80"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-sm"></span>
+                <span class="ghost-dots"><i></i><i></i></span>
+              </div>
+              <div class="ghost-row">
+                <span class="ghost-num">02</span>
+                <span class="ghost-bar w-85"></span>
+                <span class="ghost-bar w-70"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-sm"></span>
+                <span class="ghost-dots"><i></i><i></i></span>
+              </div>
+              <div class="ghost-row">
+                <span class="ghost-num">03</span>
+                <span class="ghost-bar w-50"></span>
+                <span class="ghost-bar w-75"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-sm"></span>
+                <span class="ghost-dots"><i></i><i></i></span>
+              </div>
+              <div class="ghost-row">
+                <span class="ghost-num">04</span>
+                <span class="ghost-bar w-75"></span>
+                <span class="ghost-bar w-60"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-sm"></span>
+                <span class="ghost-dots"><i></i><i></i></span>
+              </div>
+              <div class="ghost-row">
+                <span class="ghost-num">05</span>
+                <span class="ghost-bar w-60"></span>
+                <span class="ghost-bar w-80"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-num"></span>
+                <span class="ghost-bar w-sm"></span>
+                <span class="ghost-dots"><i></i><i></i></span>
+              </div>
+            </div>
+
+            <div class="ghost-dock">
+              <span class="ghost-btn primary"></span>
+              <span class="ghost-btn secondary"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Estado activo -->
+        <section id="section-tramites" class="active-stage" aria-labelledby="meta-filename" hidden>
+          <header class="doc-bar">
+            <div class="doc-identity">
+              <h2 id="meta-filename" class="doc-title"></h2>
+              <p id="meta-details" class="doc-meta"></p>
+            </div>
+            <div class="doc-actions">
+              <input
+                id="map-input"
+                type="file"
+                accept=".json,.csv,application/json,text/csv"
+                class="visually-hidden"
+              />
+              <button id="btn-change-pdf" type="button" class="btn btn-ghost btn-sm">
+                Cambiar PDF
+              </button>
+              <button id="btn-import-map" type="button" class="btn btn-secondary btn-sm">
+                Importar mapa
+              </button>
+              <button id="btn-export-json" type="button" class="btn btn-ghost btn-sm">
+                JSON
+              </button>
+              <button id="btn-export-csv" type="button" class="btn btn-ghost btn-sm">
+                CSV
+              </button>
+              <button id="btn-add-row" type="button" class="btn btn-secondary btn-sm">
+                + Trámite
+              </button>
+            </div>
+          </header>
+
+          <div class="table-section-bar">
+            <p id="tramites-summary" class="summary-mono"></p>
+          </div>
+
+          <div id="tramites-warning" class="alert alert-warning" role="status" hidden></div>
+
+          <div
+            tabindex="0"
+            role="region"
+            aria-labelledby="tramites-caption"
+            class="table-wrapper"
+          >
+            <table id="tramites-table">
+              <caption id="tramites-caption" class="visually-hidden">
+                Listado editable de trámites detectados con sus rangos de páginas
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Trámite</th>
+                  <th scope="col">Categoría</th>
+                  <th scope="col">Desde</th>
+                  <th scope="col">Hasta</th>
+                  <th scope="col">Págs.</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tramites-tbody"></tbody>
+            </table>
+          </div>
+
+          <section id="section-export" class="export-dock" aria-label="Exportar trámites separados">
+            <div class="export-row">
+              <div class="export-actions">
+                <button id="btn-split-zip" type="button" class="btn btn-primary">
+                  Descargar ZIP
+                </button>
+                <button id="btn-split-folder" type="button" class="btn btn-secondary" hidden>
+                  Guardar en carpeta
+                </button>
+              </div>
+              <div id="result-box" class="result-pill" role="status" hidden></div>
+            </div>
+
+            <div id="progress-box" class="progress-box" hidden>
+              <div class="progress-header">
+                <span id="progress-label">Procesando...</span>
+                <span id="progress-pct" class="mono">0%</span>
+              </div>
+              <progress id="progress-bar" max="100" value="0">0%</progress>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog
+      id="preview-dialog"
+      class="preview-dialog"
+      closedby="any"
+      aria-labelledby="preview-title"
+    >
+      <div class="preview-header">
+        <div>
+          <h2 id="preview-title" class="preview-title">Vista previa</h2>
+          <p id="preview-page-info" class="preview-meta"></p>
+        </div>
+        <button
+          id="btn-preview-close"
+          type="button"
+          class="btn-danger-icon"
+          aria-label="Cerrar vista previa"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="preview-toolbar">
+        <div class="preview-nav">
+          <button id="btn-prev-page" type="button" class="btn btn-secondary btn-sm">
+            ← Anterior
+          </button>
+          <button id="btn-next-page" type="button" class="btn btn-secondary btn-sm">
+            Siguiente →
+          </button>
+        </div>
+        <div class="preview-cut-actions">
+          <button id="btn-set-start" type="button" class="btn btn-ghost btn-sm">
+            Fijar Desde
+          </button>
+          <button id="btn-set-end" type="button" class="btn btn-ghost btn-sm">
+            Fijar Hasta
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-stage">
+        <p id="preview-status" class="preview-status" hidden></p>
+        <canvas id="preview-canvas"></canvas>
+      </div>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

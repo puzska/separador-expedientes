@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <!-- Hoja posterior: tarjeta boreal oscura (#2A4235) con borde sutil -->
+  <rect x="44" y="76" width="112" height="154" rx="10" fill="#2A4235" stroke="#8EDBB4" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Hoja intermedia: verde institucional (#3E885B) -->
+  <rect x="72" y="50" width="112" height="154" rx="10" fill="#3E885B"/>
+  <!-- Hoja frontal: papel boreal (#FAFAF8) con borde sutil para fondos claros -->
+  <rect x="100" y="24" width="112" height="154" rx="10" fill="#FAFAF8" stroke="#365343" stroke-opacity="0.22" stroke-width="3"/>
+  <!-- Marcador / bookmark: esmeralda acento (#57C178) -->
+  <path d="M174 24H198V66L174 50V24Z" fill="#57C178"/>
+</svg>

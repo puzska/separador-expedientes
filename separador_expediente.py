@@ -376,17 +376,22 @@ _REGLAS_CATEGORIA: list[tuple[str, str]] = [
         "Actuaciones Procesales - Resolucion judicial",
     ),
     (
-        r"\b(SENTENCIA|FALLO|AUTOS Y VISTOS|RESUELVO|RESULTA|CONSIDERANDO)\b",
+        r"\b(SENTENCIA|FALLO|AUTOS Y VISTOS|RESUELVO|RESULTA|CONSIDERANDO|"
+        r"INTERLOCUTORIO|DESPACHO MONITORIO|ORDEN DE PAGO)\b",
         "Actuaciones Procesales - Resolucion judicial",
     ),
     (r"\b(OFICIO)\b", "Actuaciones Procesales - Oficio"),
     (
         r"\b(NOTIFICA|C[EÉ]D(?:ULA)?|PUBLICACION|NOTIFICACION|"
-        r"CONSTANCIA DE ENVIO|DILIGENCIAD[OA])\b",
+        r"CONSTANCIA DE ENVIO|DILIGENCIAD[OA]|EDICTO)\b",
         "Actuaciones Procesales - Notificacion",
     ),
     (
-        r"\b(HABILITACION|PROPONE|CAPTURA|SE PRESENTA)\b",
+        r"\b(ACEPTACION DE CARGO)\b",
+        "Actuaciones Procesales - Pericia",
+    ),
+    (
+        r"\b(HABILITACION|PROPONE|CAPTURA|SE PRESENTA|AGREGO|PIDE|RATIFICO)\b",
         "Actuaciones Procesales - Escrito de parte",
     ),
     (
@@ -412,21 +417,30 @@ def categorizar(titulo: str) -> str:
 # ---------------------------------------------------------------------------
 
 _RE_SOLO_NUMERO = re.compile(r"^\s*\d{1,4}\s*$")
+_RE_SOLO_SIMBOLOS = re.compile(r"^\s*[\W_]+\s*$")
 _RE_ANIO = re.compile(
     r'^\s*[“”"\'«]?\s*\d{4}\s*[-–—]\s*(?:A[ÑN]O|ANIO)\b',
     re.IGNORECASE,
 )
 _RE_ENCABEZADO_JUDICIAL = re.compile(
     r"^\s*(?:PODER JUDICIAL|JUZGADO|TRIBUNAL|C[AÁ]MARA|SECRETAR[IÍ]A|"
-    r"EXPEDIENTE|EXPTE|FOJA)\b",
+    r"EXPEDIENTE|EXPTE|FOJA|CHACO\s*-|PROVINCIA\s+DEL\s+CHACO)\b",
+    re.IGNORECASE,
+)
+_RE_IURE_TITULO = re.compile(
+    r"^\s*\d+/\d+(?:-\d+)?\s+(?:Juz|Cam|Sec)\b.*?--\s*(.+)$",
     re.IGNORECASE,
 )
 _RE_ENCABEZADO_TEXTO = re.compile(
     r"^\s*(?:DEMANDA|CONTESTA(?:CI[OÓ]N)?|SENTENCIA|PROVIDENCIA|PROVEIDO|"
-    r"OFICIO|O\s*F\s*I\s*C\s*I\s*O|ACTA|PERICIA|LIQUIDACI[OÓ]N|PLANILLA|"
-    r"PROMUEVE|SOLICITA|ACOMPA[NÑ]A|SE PRESENTA|CONSTITUYE|DESIGNA|IMPUGNA|"
+    r"DESPACHO\s+MONITORIO|INTERLOCUTORIO|ORDEN\s+DE\s+PAGO\s+JUDICIAL|"
+    r"OFICIO|O\s*F\s*I\s*C\s*I\s*O|EDICTO|E\s*D\s*I\s*C\s*T\s*O|"
+    r"ACTA|PERICIA|LIQUIDACI[OÓ]N|PLANILLA|ACEPTACI[OÓ]N\s+DE\s+CARGO|"
+    r"PROMUEVE|SOLICITA|SOLICITO|PIDE|AGREGO|RATIFICO|ACOMPA[NÑ]A|"
+    r"SE PRESENTA|CONSTITUYE|DESIGNA|IMPUGNA|OBJETO\s*:|SE[ÑN]OR\s+JUEZ\s*:|"
     r"RECURSO|APELACI[OÓ]N|MEMORIAL|ESCRITO|CAR[AÁ]TULA|INFORME|DICTAMEN|"
     r"RESOLUCI[OÓ]N|DECRETO|NOTIFICACI[OÓ]N|C[EÉ]DULA|MANDAMIENTO|EMBARGO|"
+    r"CONSTANCIA\s+DE\s+PRESENTACI[OÓ]N|"
     r"SECUESTRO|SUBASTA|RENUNCIA|COMUNICA|PRESTA|"
     r"TOMA(?:R)?\s+INTERVENCI[OÓ]N|AGREGA(?:R)?|ACREDITA|VISTA|TRASLADO|"
     r"EXHIBICI[OÓ]N|NOTA\s+DE\s+SECRETAR[IÍ]A|TR[AÁ]MITE|ACTUACI[OÓ]N)\b",
@@ -480,17 +494,34 @@ def _titulo_desde_lineas(
 ) -> str:
     """Elige un título legible para una página que inicia un trámite."""
     for linea in lineas:
-        if _RE_SOLO_NUMERO.match(linea):
+        m_iure = _RE_IURE_TITULO.match(linea)
+        if m_iure:
+            titulo = limpiar_titulo(m_iure.group(1))
+            if titulo:
+                return titulo[:137].rstrip() + "..." if len(titulo) > 140 else titulo
+
+    for linea in lineas:
+        if _RE_SOLO_NUMERO.match(linea) or _RE_SOLO_SIMBOLOS.match(linea):
             continue
-        if (
-            _RE_ANIO.match(linea)
-            or _RE_FECHA_JUDICIAL.match(linea)
-            or _RE_LUGAR_FECHA.match(linea)
-        ):
+        if _RE_ANIO.match(linea) or _RE_LUGAR_FECHA.match(linea):
+            continue
+        if _RE_FECHA_JUDICIAL.match(linea):
+            # Si la línea mezcla "Ciudad, fecha.- SS.- 466/23.- Cuerpo...", extraer el cuerpo.
+            resto = re.sub(
+                r"^.*?(?:\d{2,4}\.-|\d+/\d+(?:-\d+)?\.-)\s*(?:[A-Z]{1,4}\.-\s*\d+/\d+\.-\s*)?",
+                "",
+                linea,
+            ).strip()
+            if len(re.findall(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]", resto)) >= 8:
+                titulo = limpiar_titulo(resto)
+                if titulo:
+                    return titulo[:137].rstrip() + "..." if len(titulo) > 140 else titulo
             continue
         if _es_encabezado_corrido(linea, frecuencia, umbral):
             continue
         if _RE_ENCABEZADO_JUDICIAL.match(linea):
+            continue
+        if re.match(r"^(?:J\.\d+|S\.CIVIL|Monseñor|Calle|Av\.)\b", linea, re.IGNORECASE):
             continue
         if len(re.findall(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]", linea)) < 3:
             continue
@@ -511,7 +542,9 @@ def _pagina_inicia_tramite(
         return False
 
     utiles = [
-        linea for linea in lineas if not _RE_SOLO_NUMERO.match(linea)
+        linea
+        for linea in lineas
+        if not _RE_SOLO_NUMERO.match(linea) and not _RE_SOLO_SIMBOLOS.match(linea)
     ]
     utiles = [
         linea
@@ -525,7 +558,11 @@ def _pagina_inicia_tramite(
         _RE_SOLO_NUMERO.match(lineas[0]) and lineas[0].strip() == "1"
     )
 
-    for indice, linea in enumerate(utiles[:5]):
+    for indice, linea in enumerate(utiles[:6]):
+        if _RE_IURE_TITULO.match(linea):
+            return True
+        if indice <= 1 and re.match(r"^\s*En\s+la\s+ciudad\s+de\b", linea, re.IGNORECASE):
+            return True
         # La fecha y el encabezado judicial son señales fuertes solo cerca del
         # inicio. Más abajo suelen ser parte del cuerpo del documento.
         if indice < 3 and (

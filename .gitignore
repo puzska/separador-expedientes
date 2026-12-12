@@ -50,3 +50,10 @@ mapa_*.csv
 .DS_Store
 Thumbs.db
 *.log
+
+# Dependencias vendored opcionales para VPS (se generan con scripts/vendor_vps.py)
+pwa/vendor/pyodide/
+pwa/vendor/pdfjs/
+pwa/vendor/wheels/
+pwa/fonts/*.woff2
+pwa/fonts/*.ttf
