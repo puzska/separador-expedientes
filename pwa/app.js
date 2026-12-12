@@ -1,7 +1,6 @@
 const $ = (id) => document.getElementById(id);
 
 const els = {
-  btnInstall: $("btn-install"),
   globalAlert: $("global-alert"),
   kpiGrid: $("kpi-grid"),
   kpiPaginas: $("kpi-paginas"),
@@ -63,7 +62,6 @@ const state = {
   marcadoresCount: 0,
   tramites: [],
   busy: false,
-  deferredInstallPrompt: null,
   previewIndex: -1,
   previewPage: 1,
 };
@@ -712,21 +710,6 @@ els.btnSplitFolder.addEventListener("click", () => handleSplit("folder"));
 if (typeof window.showDirectoryPicker === "function") {
   els.btnSplitFolder.hidden = false;
 }
-
-// PWA Install Prompt
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  state.deferredInstallPrompt = e;
-  els.btnInstall.hidden = false;
-});
-
-els.btnInstall.addEventListener("click", async () => {
-  if (!state.deferredInstallPrompt) return;
-  state.deferredInstallPrompt.prompt();
-  await state.deferredInstallPrompt.userChoice;
-  state.deferredInstallPrompt = null;
-  els.btnInstall.hidden = true;
-});
 
 // PWA File Handling API
 if ("launchQueue" in window) {

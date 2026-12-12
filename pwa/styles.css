@@ -182,7 +182,7 @@ body {
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--citara-mint-light);
+  color: #ffffff;
 }
 
 .module-tag strong {
@@ -269,9 +269,9 @@ body {
 }
 
 .kpi-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 1.12rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: #ffffff;
 }
