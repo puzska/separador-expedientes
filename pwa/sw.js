@@ -1,11 +1,11 @@
-const APP_CACHE = "separador-app-v12";
+const APP_CACHE = "separador-app-v13";
 const RUNTIME_CACHE = "separador-pyodide-v1";
 
 const APP_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=13",
+  "./app.js?v=13",
   "./worker.js",
   "./manifest.webmanifest",
   "./icons/icon.svg",

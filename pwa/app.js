@@ -727,6 +727,11 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {
       // Non-fatal in restricted/non-HTTPS contexts
     });
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!state.fileName) {
+        window.location.reload();
+      }
+    });
   });
 }
 
