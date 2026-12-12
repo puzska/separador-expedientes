@@ -1,15 +1,17 @@
-const APP_CACHE = "separador-app-v14";
+const APP_CACHE = "separador-app-v15";
 const RUNTIME_CACHE = "separador-pyodide-v1";
 
 const APP_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=13",
-  "./app.js?v=13",
+  "./styles.css?v=15",
+  "./app.js?v=15",
   "./worker.js",
   "./manifest.webmanifest",
+  "./fonts/newsreader-latin.woff2",
+  "./fonts/plus-jakarta-sans-latin.woff2",
+  "./fonts/jetbrains-mono-latin.woff2",
   "./icons/icon.svg",
-  "./icons/icon-inverted.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",
@@ -21,8 +23,6 @@ const RUNTIME_HOSTS = new Set([
   "cdn.jsdelivr.net",
   "pypi.org",
   "files.pythonhosted.org",
-  "fonts.googleapis.com",
-  "fonts.gstatic.com",
 ]);
 
 self.addEventListener("install", (event) => {
@@ -53,7 +53,6 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Cache-first for Pyodide, PyPI wheels, and web fonts so subsequent runs work offline.
   if (RUNTIME_HOSTS.has(url.hostname)) {
     event.respondWith(
       caches.open(RUNTIME_CACHE).then(async (cache) => {
@@ -69,7 +68,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Same-origin app shell: network-first with cache fallback for offline support.
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(request)

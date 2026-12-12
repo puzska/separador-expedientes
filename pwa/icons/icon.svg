@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
-  <!-- Fondo papel boreal claro (#FAFAF8) con borde sutil (#DCE5DF) -->
-  <rect x="4" y="4" width="248" height="248" rx="52" fill="#FAFAF8" stroke="#DCE5DF" stroke-width="4"/>
-  <!-- Hoja posterior: verde bosque estructural (#365343) -->
-  <rect x="52" y="80" width="102" height="140" rx="10" fill="#365343"/>
-  <!-- Hoja intermedia: verde institucional (#3E885B) -->
-  <rect x="78" y="56" width="102" height="140" rx="10" fill="#3E885B"/>
-  <!-- Hoja frontal: tinta boreal (#18221C) -->
-  <rect x="104" y="32" width="102" height="140" rx="10" fill="#18221C"/>
-  <!-- Marcador / bookmark: esmeralda acento (#57C178) -->
-  <path d="M170 32H192V70L170 55V32Z" fill="#57C178"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-label="Separador de Expedientes">
+  <!-- Fondo Matcha forest (#2F4124) con borde interior (#435B33) -->
+  <rect width="256" height="256" rx="56" fill="#2F4124"/>
+  <rect x="10" y="10" width="236" height="236" rx="48" stroke="#435B33" stroke-width="3"/>
+  <!-- Hoja posterior (#435B33) -->
+  <rect x="52" y="78" width="98" height="136" rx="10" fill="#435B33"/>
+  <!-- Hoja intermedia (#567344) -->
+  <rect x="78" y="54" width="98" height="136" rx="10" fill="#567344"/>
+  <!-- Hoja frontal (#F9FBF8) -->
+  <rect x="104" y="30" width="98" height="136" rx="10" fill="#F9FBF8"/>
+  <!-- Marcador / bookmark (#8AAA77) -->
+  <path d="M168 30H190V68L168 53V30Z" fill="#8AAA77"/>
 </svg>
